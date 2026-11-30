@@ -1,0 +1,266 @@
+/* =====================================================================
+   styles.css  —  EL ASPECTO DE LA APP (colores, tamaños, animaciones)
+   ---------------------------------------------------------------------
+   ÍNDICE (buscá el número, ej. "/* 6." para saltar a esa parte)
+      1. Variables (colores y tamaños)     8. Armar una frase (pasos 2 y 3)
+      2. Base y fondo                      9. Modo libre (carpetas)
+      3. Cabecera                         10. Juegos
+      4. Títulos                          11. Globo de voz, ventanas y avisos
+      5. Navegación de abajo              12. Barrido y confeti
+      6. Tarjetas                         13. Adaptación a pantallas
+      7. Barra de frase libre
+
+   CONCEPTOS CLAVE
+     • Variables CSS (--nombre): se definen una vez y se usan en todo el archivo.
+       Cambiar una variable cambia toda la app. JavaScript también puede cambiarlas
+       (por ejemplo --c pinta cada tarjeta de su color).
+     • La app es "responsive": el tamaño de los dibujos (--sz) se calcula según
+       la pantalla con @media (ver el final del archivo).
+   ===================================================================== */
+
+/* 1. VARIABLES ---------- */
+:root{box-sizing:border-box;
+--ink:#26294d;--mute:#4a4f8a;--line:#9db8ff;--main:#ffc21a;--onmain:#26294d;--go:#2ed573;--bad:#d62839;--focus:#3a56ff;
+--panel:#ffffff;
+/* Tamaño de los dibujos: depende de la pantalla y del ajuste "Tamaño de dibujos" (--m) */
+--m:1;--base:150px;--sz:calc(var(--m)*var(--base));--szq:calc(var(--sz)*.72);
+--font:"Trebuchet MS","Verdana","Segoe UI",sans-serif}
+:root[data-hc="1"]{--panel:#ffffff;--ink:#000;--mute:#000;--line:#000;--main:#ffd600;--onmain:#000;--go:#00c853;--bad:#b00020;--focus:#0000ee}
+@media (min-width:600px){:root{--base:165px}}
+@media (min-width:900px){:root{--base:180px}}
+@media (min-width:1300px){:root{--base:200px}}
+@media (orientation:landscape) and (max-height:600px){:root{--base:128px}}
+/* 2. BASE Y FONDO ---------- */
+*,*:before,*:after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:18px;display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent;
+background:url(fondo.svg) center bottom/cover no-repeat,linear-gradient(180deg,#4fc3ff,#ffeebb);background-color:#a9e6ff}
+:root[data-hc="1"] body{background:#fff}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+:focus-visible{outline:5px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* 3. CABECERA ---------- */
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(180deg,#fff,#fff7d6);border-bottom:6px solid transparent;border-image:linear-gradient(90deg,#ff5d73,#ffb300,#2ed573,#4cc9f0,#b388ff,#ff5d73) 1;box-shadow:0 4px 14px rgba(38,41,77,.18)}
+h1{margin:0;font-size:1.9rem;flex:1;letter-spacing:.5px;font-weight:900}
+h1 .m{font-size:1.6rem;margin-right:4px}
+.ib{min-width:52px;height:52px;border-radius:50%;border:3px solid #ffd23f;background:#fff;font-size:1.4rem;opacity:.7;transition:background 1s linear}
+.ib.holding{background:var(--main);opacity:1}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 14px 0;padding:8px 12px;border-radius:16px;background:var(--main);color:var(--onmain);font-weight:800;border:3px solid var(--ink)}
+.banner .sec{min-height:44px}
+
+main{flex:1;overflow-y:auto;padding:0 14px 18px;display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:12px;width:100%;max-width:1180px;margin:0 auto}
+.view{display:flex;flex-direction:column;gap:16px}
+
+/* 4. TÍTULOS: etiquetas blancas sobre el fondo ---------- */
+.hello,.sec-t{background:rgba(255,255,255,.93);border:4px solid #ffb703;border-radius:999px;box-shadow:0 4px 0 rgba(38,41,77,.18);font-weight:900;color:var(--ink)}
+.hello{margin:0 auto;padding:6px 26px;font-size:1.6rem;text-align:center}
+.sec-t{align-self:flex-start;margin:6px 0 0;padding:4px 20px 4px 10px;font-size:1.35rem;display:flex;align-items:center;gap:10px}
+#hNeed{border-color:#ff7a8a}#hFold{border-color:#4cc9f0}
+.sec-t .pic,.homebtn .pic,.tab .pic,.bottom button b .pic{width:42px;height:42px;aspect-ratio:1/1;object-fit:contain;border:0;border-radius:0;background:none;padding:0}
+.sec-t .pic.em,.homebtn .pic.em,.tab .pic.em,.bottom button b .pic.em{font-size:2rem;width:auto;height:auto}
+
+/* 5. NAVEGACIÓN INFERIOR ---------- */
+.bottom{display:flex;justify-content:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#fff,#fff7d6);border-top:5px solid #ffd23f;box-shadow:0 -4px 14px rgba(38,41,77,.15)}
+.bottom button{flex:1;max-width:440px;min-height:82px;border-radius:24px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#fff);color:var(--ink);font-weight:900;font-size:1.15rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 70%,#000);transition:transform .08s,box-shadow .08s}
+.bottom button:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.bottom button b{display:flex;line-height:1}
+.bottom button b .pic{width:46px;height:46px}
+.bottom button[aria-current="true"]{background:var(--c);border-color:var(--ink)}
+
+/* 6. TARJETAS: color vivo, fondo con brillo, franja con la palabra ----------
+   Cada tarjeta recibe su color desde JavaScript en la variable --c.
+   "color-mix" mezcla ese color con blanco o negro para hacer tonos claros y sombras. */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--sz),1fr));gap:22px 16px;justify-content:center}
+.grid.q{--sz:var(--szq)}
+.card{position:relative;isolation:isolate;border:6px solid var(--c);border-radius:30px;color:#1d2040;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;
+background:radial-gradient(circle at 50% 36%,#fff 0 40%,color-mix(in srgb,var(--c) 30%,#fff) 100%);
+box-shadow:0 8px 0 color-mix(in srgb,var(--c) 66%,#000),0 14px 24px rgba(38,41,77,.28),inset 0 0 0 3px rgba(255,255,255,.8);
+transition:transform .12s,box-shadow .12s}
+@media (hover:hover){.card:hover{transform:translateY(-4px) rotate(-.6deg)}}
+.card:active{transform:translateY(7px) scale(.96);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 66%,#000),0 4px 8px rgba(38,41,77,.25),inset 0 0 0 3px rgba(255,255,255,.8)}
+.card .l{flex:none;width:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 62%,#fff),var(--c));font-weight:900;font-size:calc(var(--sz)*.165);text-align:center;line-height:1.1;padding:7px 4px 8px;border-radius:0 0 22px 22px;overflow-wrap:anywhere;color:#1d2040;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.pic{width:62%;aspect-ratio:1/1;object-fit:cover;border-radius:20px;background:#fff;border:3px solid #fff;pointer-events:none}
+.pic.ar{object-fit:contain;border:0;background:none;border-radius:0}
+.pic.em{display:flex;align-items:center;justify-content:center;width:auto;aspect-ratio:auto;border-radius:0;background:none;border:0;font-size:calc(var(--sz)*.5);line-height:1}
+.card .pic{flex:1 1 0;min-height:0;width:100%;aspect-ratio:auto;object-fit:contain;padding:7% 9% 2%;border:0;border-radius:0;background:none;filter:drop-shadow(0 3px 3px rgba(38,41,77,.18))}
+.card .pic.ph{object-fit:cover;padding:0;border-radius:22px 22px 0 0;filter:none}
+.card .pic.em{display:flex;align-items:center;justify-content:center;font-size:calc(var(--sz)*.42);padding:0}
+.card.folder::before{content:"";position:absolute;z-index:-1;top:-20px;left:18px;width:46%;height:28px;background:var(--c);border-radius:15px 15px 0 0}
+.card.folder::after{content:"›";position:absolute;right:10px;top:4px;font-size:1.8rem;font-weight:900;line-height:1;color:color-mix(in srgb,var(--c) 45%,#000)}
+.card.add{background:rgba(255,255,255,.92);color:var(--mute);border:5px dashed #6f82ff;box-shadow:none;justify-content:center;align-items:center;gap:6px}
+.card.add .l{background:none;color:var(--mute);width:auto;text-shadow:none}
+.card.add .pic.em{flex:none;font-size:calc(var(--sz)*.4)}
+.pen{position:absolute;top:6px;right:10px;font-size:1.3rem}
+.spk{position:absolute;top:-9px;right:-9px;width:36px;height:36px;border-radius:50%;background:var(--c);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 6px rgba(0,0,0,.3);z-index:2}
+:root[data-hc="1"] .card{border-color:#000;background:#fff}
+.card.good{outline:10px solid var(--go);outline-offset:2px;animation:hop .5s}
+.card.nope{opacity:.3;filter:grayscale(1)}
+@keyframes hop{50%{transform:scale(1.08)}}
+
+/* 7. BARRA DE FRASE LIBRE ("Otras palabras") ---------- */
+.bar{position:sticky;top:0;z-index:10;background:#fff;border:5px solid #ff9f1c;border-radius:28px;padding:10px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;box-shadow:0 6px 16px rgba(38,41,77,.25)}
+.sent{flex:1;min-width:200px;min-height:104px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:center}
+.sent:empty:before{content:"👆 Tocá los dibujos para armar tu frase";color:var(--mute);font-weight:700;font-size:1.1rem}
+.chip{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;background:linear-gradient(180deg,#fff,#e6f6ff);padding:4px 8px;min-width:76px;color:var(--ink);border:3px solid #4cc9f0}
+.chip .pic{width:64px;height:64px;aspect-ratio:1/1;border-radius:12px}.chip .pic.ph{object-fit:cover}.chip .pic.em{font-size:2.6rem;width:auto;height:auto}
+.chip span.t{font-size:.95rem;font-weight:800}
+.acts{display:flex;gap:8px}
+.act{border:0;border-radius:20px;min-width:84px;padding:8px 12px;font-weight:900;font-size:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.act b{font-size:1.9rem;line-height:1}
+.act:active{transform:scale(.95)}
+.talk{background:linear-gradient(180deg,#5cf09a,var(--go));color:#04301a;min-width:130px;font-size:1.15rem;box-shadow:0 6px 0 #1a9f50}
+.talk.ready{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 6px 0 #1a9f50,0 0 0 12px color-mix(in srgb,var(--go) 35%,transparent)}}
+.del{background:#fff0f0;border:3px solid #ff9d9d;color:var(--ink)}
+
+/* 8. ARMAR UNA FRASE: paso 2 (elegir) y paso 3 (lista) ---------- */
+.phead{display:flex;gap:10px;align-items:stretch}
+.phead .homebtn{font-size:1rem;line-height:1.1;text-align:center}
+.strip{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:5px solid #4cc9f0;border-radius:26px;padding:8px 10px;box-shadow:0 6px 14px rgba(38,41,77,.2)}
+.chip.ghost{opacity:.6;border-style:dashed}
+.strip.big{flex:none;justify-content:center;gap:14px;padding:16px;border-radius:32px}
+.strip.big .chip{min-width:120px;padding:8px 14px;border-radius:24px}
+.strip.big .chip .pic{width:clamp(84px,18vmin,130px);height:clamp(84px,18vmin,130px)}.strip.big .chip .pic.ph{object-fit:cover}.strip.big .chip .pic.em{font-size:4.2rem;width:auto;height:auto}
+.strip.big .chip span.t{font-size:1.3rem}
+.said{margin:0 auto;text-align:center;font-size:clamp(1.7rem,5vmin,2.6rem);font-weight:900;line-height:1.15;background:rgba(255,255,255,.93);border:4px solid #ffb703;border-radius:26px;padding:10px 22px;box-shadow:0 4px 0 rgba(38,41,77,.18)}
+.huge{min-height:96px;font-size:1.5rem;border-radius:26px}
+.act.huge{flex-direction:row;gap:12px;width:100%}
+.act.huge b{font-size:2.4rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* 9. MODO LIBRE: botón Inicio + carpetas ---------- */
+.fhead{display:flex;gap:10px;align-items:stretch}
+.homebtn{flex:none;min-width:104px;border:4px solid #3a8dff;background:linear-gradient(180deg,#fff,#dcecff);border-radius:22px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;box-shadow:0 5px 0 #1f5fc4}
+.homebtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1f5fc4}
+.tabs{flex:1;display:flex;flex-wrap:wrap;gap:8px}
+.tab{flex:1 1 auto;min-height:56px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 20%,#fff);color:var(--ink);border-radius:999px;padding:4px 14px 4px 8px;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.tab[aria-selected="true"]{background:var(--c);color:#1d2040;border-color:var(--ink);box-shadow:0 4px 0 rgba(38,41,77,.4)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 10. JUEGOS ---------- */
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stars{font-size:1.8rem;font-weight:900;color:var(--ink);background:#fff;border:4px solid var(--main);border-radius:999px;padding:2px 18px;box-shadow:0 4px 0 rgba(38,41,77,.18)}
+#play{flex:1;display:flex;flex-direction:column;gap:14px}
+.ask{border:4px solid var(--main);background:#fff;border-radius:26px;padding:14px;font-size:1.6rem;font-weight:900;color:var(--ink);box-shadow:0 5px 0 rgba(38,41,77,.2)}
+.ask b{color:#e8590c}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
+.opts .card{max-height:260px}
+.picker{display:grid;gap:14px;max-width:420px;width:100%;margin:0 auto}
+#play h2{text-align:center;margin:4px auto;font-size:1.8rem;background:rgba(255,255,255,.93);border:4px solid #ffb703;border-radius:999px;padding:4px 24px}
+.big{min-height:92px;font-size:1.4rem}
+.mem{display:grid;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.mc{aspect-ratio:1/1;border:4px solid #fff;border-radius:20px;background:linear-gradient(135deg,#7c4dff,#ff5d73);color:#fff;font-size:calc(var(--sz)*.4);font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(38,41,77,.35);padding:4px}
+.mc .fc{display:none;flex-direction:column;align-items:center;gap:2px;width:100%}
+.mc .fc .pic{width:70%;background:#fff;border-radius:14px}.mc .fc .pic.em{font-size:calc(var(--sz)*.32);width:auto;background:none}
+.mc .fc .l{font-size:.85rem;font-weight:900}
+.mc.up,.mc.done{background:var(--c);color:#1d2040}
+.mc.up .q,.mc.done .q{display:none}
+.mc.up .fc,.mc.done .fc{display:flex}
+.mc.done{opacity:.6}
+.sky{position:relative;flex:1;min-height:58vh;overflow:hidden;border-radius:28px;border:5px solid #fff;box-shadow:0 6px 16px rgba(38,41,77,.25);
+background:radial-gradient(ellipse 90px 34px at 18% 18%,#fff 60%,transparent 62%),radial-gradient(ellipse 120px 40px at 72% 32%,#fff 60%,transparent 62%),radial-gradient(ellipse 100px 36px at 40% 66%,#fff 60%,transparent 62%),linear-gradient(#5ec8ff,#d6f3ff)}
+.bub{position:absolute;top:100%;border:3px solid rgba(255,255,255,.95);border-radius:50%;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(38,41,77,.25);
+background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95),color-mix(in srgb,var(--h) 80%,transparent) 66%);
+animation:rise var(--d) linear forwards,sway 2.6s ease-in-out infinite alternate;transition:scale .18s,opacity .18s}
+.bub .pic{width:66%;border-radius:50%;border:0;background:none}
+.bub .pic.em{width:auto;font-size:inherit;border-radius:0}
+.bub.popped{scale:1.6;opacity:0;animation-play-state:paused,paused}
+@keyframes rise{from{top:100%}to{top:-220px}}
+@keyframes sway{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1;min-height:50vh}
+.pad{border:4px solid #fff;border-radius:24px;background:var(--c);color:#1d2040;font-weight:900;font-size:1.4rem;box-shadow:0 8px 0 color-mix(in srgb,var(--c) 68%,#000),0 12px 20px rgba(38,41,77,.25)}
+.pad.hit{transform:translateY(6px) scale(.95);filter:brightness(1.15)}
+
+/* 11. GLOBO DE VOZ, VENTANAS (diálogos) Y AVISOS ---------- */
+#say{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) scale(.9);background:#fff;color:var(--ink);border:5px solid #ff9f1c;border-radius:30px;padding:10px 26px;font-size:clamp(1.5rem,4.5vmin,2.2rem);font-weight:900;text-align:center;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:80;box-shadow:0 8px 20px rgba(38,41,77,.32)}
+#say.show{opacity:1;transform:translateX(-50%) scale(1)}
+
+/* Diálogos */
+dialog{border:5px solid #4cc9f0;border-radius:28px;background:#fff;color:var(--ink);width:min(540px,94vw);padding:18px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(38,41,77,.55)}
+dialog h2{margin:0 0 10px;font-size:1.4rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.row.col{flex-direction:column;align-items:stretch;gap:6px}
+.row label{font-weight:700}
+.row small{font-weight:400;color:var(--mute)}
+select,input[type=text]{min-height:50px;border:3px solid var(--line);border-radius:14px;background:#fff;padding:6px 10px;max-width:100%}
+input[type=range]{width:100%;accent-color:#ff7a00;height:32px}
+input[type=checkbox]{width:32px;height:32px;accent-color:#ff7a00}
+input[type=color]{width:64px;height:48px;padding:2px;border-radius:12px;border:3px solid var(--line);background:#fff}
+.seg{display:flex;gap:6px}.seg button{min-width:50px;min-height:50px;border-radius:14px;border:3px solid var(--line);background:#fff;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--main);color:var(--onmain);border-color:var(--ink)}
+.pri{min-height:60px;border:0;border-radius:18px;background:linear-gradient(180deg,#5aa8ff,#3a8dff);color:#fff;font-weight:900;padding:0 24px;box-shadow:0 5px 0 #1f5fc4}
+.pri:active{transform:translateY(3px);box-shadow:0 2px 0 #1f5fc4}
+.sec{min-height:54px;border-radius:16px;border:3px solid var(--line);background:#fff;font-weight:800;padding:0 18px;box-shadow:0 3px 0 rgba(58,86,255,.25)}
+.danger{border-color:var(--bad);color:var(--bad)}
+.form{display:grid;gap:10px;border-top:3px solid var(--line);margin-top:14px;padding-top:12px}
+.form .sec{width:100%}
+.hint{color:var(--mute);font-size:.9rem;margin:4px 0}
+.credit{font-size:.8rem;color:var(--mute);margin:12px 0 0;text-align:center}
+.frm{display:grid;gap:8px}
+.frm label{font-weight:700;font-size:.95rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.btns.l{justify-content:flex-start;margin-top:0}
+.pv{width:140px;height:140px;border-radius:22px;background:#eef6ff;border:3px dashed var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden;font-size:4rem}
+.pv img{width:100%;height:100%;object-fit:cover}
+.pv img.ar{object-fit:contain;background:#fff}
+#toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:100}
+#toast.show{opacity:1}
+
+/* 12. BARRIDO (resaltado del botón actual) Y CONFETI ---------- */
+.scanning{outline:6px solid var(--ink)!important;outline-offset:3px;box-shadow:0 0 0 12px #ffd000,0 0 34px 14px rgba(255,190,0,.85)!important;position:relative;z-index:5}
+
+/* Confeti */
+.cf{position:fixed;top:-16px;width:10px;height:14px;z-index:90;pointer-events:none;animation:fall var(--d) ease-in forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+
+/* 13. ADAPTACIÓN A CADA PANTALLA (@media) ----------
+   @media aplica reglas solo si la pantalla cumple una condición (ancho, alto, orientación).
+   Los tamaños base (--base) por ancho están arriba, en las variables. */
+
+/* Celulares en vertical: barra compacta y 3 frases rápidas por fila */
+@media (max-width:520px){
+  .grid.q{--sz:calc(var(--szq)*.9)}
+  .grid{gap:20px 12px}
+  .hello{font-size:1.35rem;padding:4px 18px}
+  .bar{padding:8px;gap:8px}
+  .sent{min-height:72px;min-width:100%}
+  .bar .act{min-width:0;flex:1;padding:6px 8px;font-size:.9rem}
+  .bar .act b{font-size:1.5rem}
+  .bar .talk{min-width:0;flex:1.4}
+  .homebtn{min-width:72px;padding:4px 8px;font-size:.85rem}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none}
+  .tab{flex:none}
+  .bottom button{min-height:76px;font-size:1.05rem}
+}
+
+/* Celulares y tablets en horizontal (poca altura): todo más bajo para que entre */
+@media (orientation:landscape) and (max-height:600px){
+  header{padding:4px 14px}
+  h1{font-size:1.4rem}
+  .ib{height:44px;min-width:44px}
+  .screen{padding-top:8px;gap:10px}
+  .bottom{padding:6px 12px}
+  .bottom button{min-height:54px;flex-direction:row;gap:10px;font-size:1.05rem;border-radius:18px}
+  .bottom button b .pic{width:34px;height:34px}
+  .sent{min-height:70px}
+  .strip.big{padding:8px}
+  .huge{min-height:64px;font-size:1.25rem}
+  .act.huge b{font-size:1.8rem}
+  .grid.q{--sz:calc(var(--szq)*.92)}
+  #say{bottom:84px}
+  .sky{min-height:50vh}
+}
+
+/* Pantallas muy anchas (PC): contenido centrado */
+@media (min-width:1300px){
+  .bottom button{max-width:520px}
+}
+
+/* Modo calmo (movimiento apagado) y preferencia del sistema */
+:root[data-fx="0"] *:not(.bub){animation:none!important;transition:none!important}
+:root[data-fx="0"] .cf{display:none}
+@media (prefers-reduced-motion:reduce){*:not(.bub){animation:none!important;transition:none!important}.cf{display:none}}

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4fc3ff"/><stop offset=".5" stop-color="#a9e6ff"/><stop offset=".85" stop-color="#ffeebb"/><stop offset="1" stop-color="#ffe0e8"/>
+  </linearGradient>
+  <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fffbc4"/><stop offset=".55" stop-color="#ffe14d"/><stop offset="1" stop-color="#ffb703"/>
+  </radialGradient>
+  <g id="cloud">
+    <ellipse cx="0" cy="8" rx="100" ry="30" fill="#fff"/>
+    <circle cx="-48" cy="-6" r="34" fill="#fff"/><circle cx="6" cy="-26" r="46" fill="#fff"/><circle cx="58" cy="-4" r="32" fill="#fff"/>
+  </g>
+  <g id="balloon">
+    <path d="M0 62 C-6 90 6 104 0 130" stroke="#7a6a8a" stroke-width="3" fill="none"/>
+    <ellipse cx="0" cy="0" rx="40" ry="50" fill="currentColor"/>
+    <path d="M-8 60 L8 60 L0 72 Z" fill="currentColor"/>
+    <ellipse cx="-14" cy="-18" rx="9" ry="15" fill="#fff" opacity=".55" transform="rotate(25 -14 -18)"/>
+  </g>
+  <g id="spark"><path d="M0-22 L5-5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5-5Z" fill="#fff"/></g>
+  <g id="flower"><circle r="9" fill="currentColor"/><circle r="4" fill="#fff59d"/></g>
+</defs>
+
+<rect width="1600" height="1000" fill="url(#sky)"/>
+
+<!-- sol -->
+<g transform="translate(1240 170)">
+  <g stroke="#ffd23f" stroke-width="14" stroke-linecap="round" opacity=".85">
+    <path d="M0-130V-170M0 130V170M-130 0H-170M130 0H170M92-92L120-120M-92 92L-120 120M92 92L120 120M-92-92L-120-120"/>
+  </g>
+  <circle r="96" fill="url(#sun)"/>
+  <circle cx="-30" cy="-12" r="9" fill="#e8590c" opacity=".75"/><circle cx="30" cy="-12" r="9" fill="#e8590c" opacity=".75"/>
+  <path d="M-34 24 Q0 56 34 24" stroke="#e8590c" stroke-width="9" fill="none" stroke-linecap="round" opacity=".75"/>
+  <circle cx="-56" cy="14" r="14" fill="#ff8fab" opacity=".55"/><circle cx="56" cy="14" r="14" fill="#ff8fab" opacity=".55"/>
+</g>
+
+<!-- arcoíris -->
+<g fill="none" stroke-width="24" transform="translate(400 800)">
+  <path d="M-380 0A380 380 0 0 1 380 0" stroke="#ff5d73"/>
+  <path d="M-356 0A356 356 0 0 1 356 0" stroke="#ff9f1c"/>
+  <path d="M-332 0A332 332 0 0 1 332 0" stroke="#ffd93d"/>
+  <path d="M-308 0A308 308 0 0 1 308 0" stroke="#4fe08a"/>
+  <path d="M-284 0A284 284 0 0 1 284 0" stroke="#4cc9f0"/>
+  <path d="M-260 0A260 260 0 0 1 260 0" stroke="#8f7cff"/>
+</g>
+
+<!-- nubes -->
+<use href="#cloud" transform="translate(210 150) scale(1.25)" opacity=".95"/>
+<use href="#cloud" transform="translate(720 300) scale(.9)" opacity=".9"/>
+<use href="#cloud" transform="translate(980 120) scale(.8)" opacity=".92"/>
+<use href="#cloud" transform="translate(1450 400) scale(1.1)" opacity=".9"/>
+<use href="#cloud" transform="translate(520 560) scale(.7)" opacity=".85"/>
+<use href="#cloud" transform="translate(1160 600) scale(.8)" opacity=".85"/>
+
+<!-- globos -->
+<use href="#balloon" transform="translate(120 360) scale(1.1)" color="#ff5d73"/>
+<use href="#balloon" transform="translate(205 470) scale(.85)" color="#ffd93d"/>
+<use href="#balloon" transform="translate(640 420) scale(.8)" color="#b388ff"/>
+<use href="#balloon" transform="translate(1000 430) scale(1)" color="#4cc9f0"/>
+<use href="#balloon" transform="translate(1090 330) scale(.75)" color="#ff8fab"/>
+<use href="#balloon" transform="translate(1500 250) scale(1.05)" color="#4fe08a"/>
+<use href="#balloon" transform="translate(1420 520) scale(.8)" color="#ff9f1c"/>
+
+<!-- destellos -->
+<use href="#spark" transform="translate(330 70) scale(.9)" opacity=".95"/>
+<use href="#spark" transform="translate(820 90) scale(.7)" opacity=".9"/>
+<use href="#spark" transform="translate(1500 90) scale(.8)" opacity=".95"/>
+<use href="#spark" transform="translate(60 250) scale(.6)" opacity=".9"/>
+<use href="#spark" transform="translate(900 520) scale(.6)" opacity=".85"/>
+<use href="#spark" transform="translate(1330 700) scale(.7)" opacity=".85"/>
+
+<!-- colinas -->
+<path d="M0 800 C220 700 420 740 640 790 C860 840 1040 700 1260 730 C1420 752 1520 800 1600 770 V1000 H0Z" fill="#9be58a"/>
+<path d="M0 870 C240 800 460 830 700 880 C940 930 1180 820 1400 850 C1500 864 1560 880 1600 870 V1000 H0Z" fill="#5fcf6a"/>
+<path d="M0 940 C260 900 520 930 800 950 C1060 970 1300 910 1600 940 V1000 H0Z" fill="#37b95a"/>
+
+<!-- flores -->
+<g>
+  <use href="#flower" transform="translate(90 905)" color="#ff5d73"/>
+  <use href="#flower" transform="translate(230 880)" color="#ffd93d"/>
+  <use href="#flower" transform="translate(380 925)" color="#ff8fab"/>
+  <use href="#flower" transform="translate(560 905)" color="#fff"/>
+  <use href="#flower" transform="translate(720 945)" color="#b388ff"/>
+  <use href="#flower" transform="translate(880 915)" color="#ff9f1c"/>
+  <use href="#flower" transform="translate(1040 950)" color="#ff5d73"/>
+  <use href="#flower" transform="translate(1200 905)" color="#fff"/>
+  <use href="#flower" transform="translate(1340 940)" color="#ffd93d"/>
+  <use href="#flower" transform="translate(1490 910)" color="#ff8fab"/>
+  <use href="#flower" transform="translate(160 960)" color="#4cc9f0"/>
+  <use href="#flower" transform="translate(1110 975)" color="#b388ff"/>
+</g>
+</svg>

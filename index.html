@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!--
+  PictoVoz — comunicador con pictogramas para niños.
+  ESTRUCTURA DE ESTE ARCHIVO (solo contiene el "esqueleto"; el contenido se dibuja con JavaScript):
+    <header>        título y engranaje de ajustes
+    <main>          las pantallas: Hablar (inicio, elegir, lista, modo libre), Jugar y el juego en curso
+    <nav.bottom>    los 2 botones grandes de abajo
+    <dialog>        ventanas emergentes: Ajustes, Editar dibujo, Editar carpeta
+    #say / #toast   globo con lo que se dice y cartelito de avisos
+  Los estilos están en styles.css y la lógica en la carpeta js/.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>PictoVoz</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1><span class="m">🗣️</span><span style="color:#ff4d6d">P</span><span style="color:#ff9100">i</span><span style="color:#e6a800">c</span><span style="color:#1fb85a">t</span><span style="color:#12a8d6">o</span><span style="color:#7c4dff">V</span><span style="color:#ff4d6d">o</span><span style="color:#ff9100">z</span></h1>
+  <button class="ib nox" id="bSet" aria-label="Ajustes (mantené apretado)" title="Mantené apretado para abrir los ajustes">⚙️</button>
+</header>
+
+<div class="banner" id="editBanner" hidden>
+  <span>✏️ Modo cuidador: tocá un dibujo para editarlo</span>
+  <button class="sec" id="bEditOff">Salir</button>
+</div>
+
+<main>
+  <!-- HABLAR: la barra de frase está siempre arriba; abajo, frases rápidas y carpetas -->
+  <section class="screen" id="s-talk">
+    <div class="bar" aria-label="Mi frase">
+      <div class="sent" id="sent" aria-live="polite"></div>
+      <div class="acts">
+        <button class="act del" id="bBack" aria-label="Borrar el último"><b>⌫</b>Borrar</button>
+        <button class="act del" id="bClear" aria-label="Vaciar la frase"><b>🗑️</b>Vaciar</button>
+        <button class="act talk" id="bTalk" aria-label="Decir la frase en voz alta"><b>🔊</b>Hablar</button>
+      </div>
+    </div>
+
+    <!-- Inicio: "Necesito" (un toque y habla) + carpetas -->
+    <div class="view" id="home">
+      <h3 class="sec-t" id="hNeed"><span class="ic"></span>Necesito</h3>
+      <div class="grid q" id="gNeed"></div>
+      <h3 class="sec-t" id="hFold"><span class="ic"></span>Armar una frase</h3>
+      <div class="grid" id="gFrames"></div>
+    </div>
+
+    <!-- Paso 2: elegir la palabra (la frase se dice sola al elegir) -->
+    <div class="view" id="pick" hidden>
+      <div class="phead">
+        <button class="homebtn" id="pBack" aria-label="Volver atrás"><span style="font-size:1.6rem;line-height:1">◀</span><br>Atrás</button>
+        <div class="strip" id="pStrip"></div>
+      </div>
+      <h2 class="hello" id="pAsk"></h2>
+      <div class="grid" id="gPick"></div>
+    </div>
+
+    <!-- Paso 3: la frase lista -->
+    <div class="view" id="done" hidden>
+      <div class="strip big" id="dStrip"></div>
+      <p class="said" id="dText" aria-live="polite"></p>
+      <button class="act talk huge" id="dAgain"><b>🔊</b>Decir otra vez</button>
+      <div class="two">
+        <button class="sec huge" id="dChange">↩ Cambiar</button>
+        <button class="pri huge" id="dOk">✅ Listo</button>
+      </div>
+    </div>
+
+    <!-- Dentro de una carpeta -->
+    <div class="view" id="folder" hidden>
+      <div class="fhead">
+        <button class="homebtn" id="bHome" aria-label="Volver al inicio"><span class="ic"></span>Inicio</button>
+        <nav class="tabs" id="tabs" aria-label="Carpetas"></nav>
+      </div>
+      <div class="tools" id="tools" hidden>
+        <button class="sec" id="tCat">✏️ Editar esta carpeta</button>
+        <button class="sec" id="tNew">➕ Nueva carpeta</button>
+      </div>
+      <div class="grid" id="gBuild"></div>
+    </div>
+  </section>
+
+  <!-- 3. JUEGOS -->
+  <section class="screen" id="s-games" hidden>
+    <h2 class="hello">¿A qué jugamos? 🎉</h2>
+    <div class="grid" id="gGames"></div>
+  </section>
+
+  <section class="screen" id="s-play" hidden>
+    <div class="ptop">
+      <button class="sec" id="gBack">⬅ Juegos</button>
+      <div class="stars" id="stars" aria-live="polite">⭐ 0</div>
+    </div>
+    <div id="play"></div>
+  </section>
+</main>
+
+<nav class="bottom" id="bottom" aria-label="Secciones">
+  <button data-s="talk" style="--c:#ff7a8a"><b>💬</b>Hablar</button>
+  <button data-s="games" style="--c:#4cc9f0"><b>🎮</b>Jugar</button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt">Ajustes</h2>
+  <div class="row"><label>Tamaño de dibujos</label>
+    <div class="seg" id="segSize"><button data-v="1" aria-label="Chico">A</button><button data-v="2" aria-label="Mediano" style="font-size:1.2rem">A</button><button data-v="3" aria-label="Grande" style="font-size:1.6rem">A</button></div></div>
+  <div class="row"><label for="voice">Voz</label><select id="voice"></select></div>
+  <div class="row col"><label for="pitch">Tono de la voz <small>(Grave ⟵ ⟶ Aguda)</small></label><input type="range" id="pitch" min="0" max="1.2" step="0.1"></div>
+  <div class="row col"><label for="rate">Velocidad de la voz <small>(Lenta ⟵ ⟶ Rápida)</small></label><input type="range" id="rate" min="0.5" max="1.4" step="0.1"></div>
+  <p class="hint">Para que se escuche más fuerte: subí el volumen del dispositivo al máximo. Si la voz no se vuelve más grave, probá con otra voz de la lista (algunas ignoran el tono).</p>
+  <div class="row"><button class="sec" id="test">🔊 Probar voz</button></div>
+  <div class="row"><label for="tap">Decir cada dibujo al tocarlo</label><input type="checkbox" id="tap"></div>
+  <div class="row"><label for="back">Volver al inicio después de elegir una palabra</label><input type="checkbox" id="back"></div>
+  <div class="row"><label for="sfx">Sonidos de los juegos</label><input type="checkbox" id="sfx"></div>
+  <div class="row"><label for="fx">Movimiento y confeti</label><input type="checkbox" id="fx"></div>
+  <div class="row"><label for="hc">Alto contraste</label><input type="checkbox" id="hc"></div>
+  <div class="row"><label for="scan">Barrido (para usar con un solo toque)</label>
+    <select id="scan"><option value="0">Apagado</option><option value="3">Lento</option><option value="2">Medio</option><option value="1.2">Rápido</option></select></div>
+  <p class="hint">Con barrido, la app resalta un botón tras otro. Se toca en cualquier parte de la pantalla (o con Espacio/Enter) para elegir el resaltado.</p>
+  <div class="form">
+    <h2>Cuidador</h2>
+    <button class="sec" id="bEditOn">✏️ Editar dibujos y poner fotos</button>
+    <button class="sec" id="bExp">⬇️ Guardar copia (con fotos)</button>
+    <button class="sec" id="bImp">⬆️ Cargar copia</button>
+    <input type="file" id="fileImp" accept=".json,application/json" hidden>
+    <button class="sec danger" id="bRes">↩️ Volver a los dibujos originales</button>
+  </div>
+  <div class="btns"><button class="pri" id="close">Listo</button></div>
+  <p class="credit">Pictogramas: <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), autor Sergio Palao, licencia CC BY-NC-SA.</p>
+</dialog>
+
+<dialog id="dlgI" aria-labelledby="ti">
+  <h2 id="ti">Dibujo</h2>
+  <div class="frm">
+    <div class="pv" id="ipv"></div>
+    <div class="btns l">
+      <button class="sec" id="bCam">📷 Sacar foto</button>
+      <button class="sec" id="bGal">🖼️ Elegir foto</button>
+      <button class="sec danger" id="bNoImg">Quitar foto</button>
+    </div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fGal" accept="image/*" hidden>
+    <p class="hint">Las fotos reales (su perro, su casa, su juguete, su vaso) se entienden más fácil. Se guardan solo en este dispositivo.</p>
+    <label for="il">Palabra</label><input type="text" id="il" maxlength="24" placeholder="Por ej. Toby">
+    <label for="ie">Emoji (se usa si no hay foto)</label><input type="text" id="ie" maxlength="8" placeholder="Por ej. 🐶">
+    <label for="ip">Frase completa (opcional)</label><input type="text" id="ip" maxlength="80" placeholder="Por ej. Quiero ir al baño">
+    <p class="hint">Con frase completa, al tocar el dibujo se dice sola y no se agrega a la oración.</p>
+    <label for="iw">Dónde va</label><select id="iw"></select>
+  </div>
+  <div class="btns">
+    <button class="sec" id="iPrev" aria-label="Mover antes">◀ Antes</button>
+    <button class="sec" id="iNext" aria-label="Mover después">Después ▶</button>
+    <button class="sec danger" id="iDel">🗑️ Borrar</button>
+    <button class="sec" id="iCancel">Cancelar</button>
+    <button class="pri" id="iSave">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgC" aria-labelledby="tc">
+  <h2 id="tc">Categoría</h2>
+  <div class="frm">
+    <label for="cn">Nombre</label><input type="text" id="cn" maxlength="20" placeholder="Por ej. Familia">
+    <label for="cicon">Emoji de la solapa</label><input type="text" id="cicon" maxlength="8" placeholder="Por ej. 👨‍👩‍👧">
+    <label for="cc">Color</label><input type="color" id="cc" value="#4cc9f0">
+  </div>
+  <div class="btns">
+    <button class="sec danger" id="cDel">🗑️ Borrar categoría</button>
+    <button class="sec" id="cCancel">Cancelar</button>
+    <button class="pri" id="cSave">Guardar</button>
+  </div>
+</dialog>
+
+<div id="say" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<!-- SCRIPTS: el orden importa (cada archivo usa cosas de los anteriores) -->
+<script src="pictos.js"></script>          <!-- tabla palabra → número de pictograma -->
+<script src="js/datos.js"></script>        <!-- listas fijas: frases, carpetas, juegos -->
+<script src="js/utilidades.js"></script>   <!-- herramientas chicas: $, store, toast... -->
+<script src="js/estado.js"></script>       <!-- memoria de la app: datos y ajustes -->
+<script src="js/voz.js"></script>          <!-- decir en voz alta -->
+<script src="js/sonidos.js"></script>      <!-- sonidos y confeti -->
+<script src="js/dibujos.js"></script>      <!-- cómo se dibuja una tarjeta -->
+<script src="js/pantallas.js"></script>    <!-- navegación entre pantallas -->
+<script src="js/frases.js"></script>       <!-- armar frases -->
+<script src="js/cuidador.js"></script>     <!-- editar, fotos, copia de seguridad -->
+<script src="js/ajustes.js"></script>      <!-- ventana de ajustes -->
+<script src="js/juegos.js"></script>       <!-- los 4 juegos -->
+<script src="js/barrido.js"></script>      <!-- uso con un solo botón -->
+<script src="js/main.js"></script>         <!-- arranque -->
+</body>
+</html>
